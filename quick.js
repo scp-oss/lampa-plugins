@@ -1,11 +1,11 @@
 /* Лампа: «Смотреть сразу» — одна кнопка: лучшая раздача → плеер.
  * Выбор: живые раздачи → лучшее качество → в нём самая большая из хорошо сидируемых → проверка живых сидов.
  * Сериал: раздача с нужным сезоном → сразу первая недосмотренная серия.
- * NETH, v1.2 (2026-12-26): качество важнее сидов; в качестве — самая большая из сидируемых */
+ * NETH, v1.3 (2026-12-26): качество важнее сидов; в качестве — самая большая из сидируемых */
 (function () {
   'use strict';
   if (window.neth_quick_play) return;
-  window.neth_quick_play = '1.2';
+  window.neth_quick_play = '1.3';
 
   var S = Lampa.Storage;
   var CAM = /\b(cam|camrip|ts|tc|telesync|telecine|hdts|hdtc|экранк|звук с ts)\b/i;
@@ -178,8 +178,9 @@
       probe(r, 6000, function (v) {
         r.nq_live = v;
         if (--left) return;
-        // первая по рейтингу с живыми сидами; если проверка ничего не дала — первая по рейтингу
-        var alive = top.filter(function (x) { return x.nq_live && (x.nq_live.seeds >= 2 || x.nq_live.peers >= 3); });
+        // живость — по числу пиров в сети (трекеры+DHT): подключённых сидов за 6 с мало и они случайны
+        // (раздача 74 ГБ с 509 пирами через 3 с имела 0 подключённых). Отсеиваются только мёртвые.
+        var alive = top.filter(function (x) { return x.nq_live && (x.nq_live.total >= 5 || x.nq_live.seeds >= 1); });
         finish(alive[0] || ranked[0]);
       });
     }, i * 700); });
@@ -242,7 +243,7 @@
         choose(cands, function (best) {
           Lampa.Loading.stop();
           if (!best) return noty('Не выбрал раздачу');
-          var live = best.nq_live ? ' · живых сидов ' + best.nq_live.seeds : '';
+          var live = best.nq_live ? ' · пиров в сети ' + best.nq_live.total : '';
           noty((best.Title || '').slice(0, 90) + ' · ' + (best.size || Lampa.Utils.bytesToSize(best.Size)) + live);
           quick = { serial: serial, season: season, at: Date.now() };
           // раздача уже добавлена при проверке — открываем по хэшу, без повторного добавления

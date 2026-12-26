@@ -25,7 +25,7 @@
 Лампа → Настройки → Расширения → Добавить плагин → адрес:
 
 ```
-https://cdn.jsdelivr.net/gh/scp-oss/lampa-plugins@main/quick.js
+https://scp-oss.github.io/quick.js
 ```
 
 ## Лицензия
